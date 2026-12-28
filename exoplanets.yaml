@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: exoplanets
+  labels:
+    app: exoplanets
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: exoplanets
+  template:
+    metadata:
+      labels:
+        app: exoplanets
+    spec:
+      containers:
+      - name: exoplanets
+        image: registry.access.redhat.com/ubi8/httpd-24
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: exoplanets
+              key: DB_USER
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: exoplanets
+type: Opaque
+stringData:
+  DB_USER: admin
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: exoplanets
+spec:
+  selector:
+    app: exoplanets
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: exoplanets
+spec:
+  to:
+    kind: Service
+    name: exoplanets
+  port:
+    targetPort: http
