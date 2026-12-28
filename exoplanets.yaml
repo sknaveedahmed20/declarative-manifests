@@ -39,7 +39,7 @@ metadata:
   name: exoplanets
 type: Opaque
 stringData:
-  DB_USER: admin
+  DB_USER: superadmin
 ---
 apiVersion: v1
 kind: Service
